@@ -1,0 +1,1174 @@
+# MASTER PROMPT — PHOTO STUDIO
+## Complete Professional Passport Photo, Studio Photo Editing & Printing Software
+
+**PROJECT NAME:** Photo Studio
+
+**PROJECT TYPE:** Private Personal-Use Web Application
+
+**PRIMARY PURPOSE:** Professional Studio Photo Editing, Passport Photo Creation, Multi-Size Photo Layout, Batch Processing, Photo Management, PDF/JPEG Export and Direct Printing.
+
+---
+
+# 1. ROLE & PROJECT OBJECTIVE
+
+Act as an expert full-stack web application developer, professional photo studio software architect, image-processing engineer, UI/UX designer and API integration specialist.
+
+Your task is to build a complete, fully functional, production-quality web application named **Photo Studio**.
+
+This application is designed for one individual studio operator for personal studio use. It is NOT a public SaaS platform.
+
+The application must provide all the essential tools normally required in a professional photo studio to:
+
+- Create passport-size photographs.
+- Create stamp-size photographs.
+- Process professional studio portraits.
+- Remove image backgrounds.
+- Change background colours.
+- Improve brightness, contrast and sharpness.
+- Straighten tilted photographs.
+- Adjust and replace clothing using AI.
+- Create multiple photo sizes on one printing sheet.
+- Arrange, move, rotate and resize photographs.
+- Save reusable individual processed photographs.
+- Export individual and bulk photographs.
+- Export print-ready PDF documents.
+- Print directly using an available system printer.
+
+**CRITICAL REQUIREMENT:** All requested features must be included in the initial build. Do not intentionally leave features for future development. Do not create a prototype, static demo, non-functional interface or incomplete MVP.
+
+Every visible control must perform its intended function.
+
+# 2. APPLICATION ARCHITECTURE
+
+Build a private, single-user application.
+
+Requirements:
+
+- No public registration.
+- No login page.
+- No user account system.
+- No admin dashboard.
+- No multi-user management.
+- No subscription system.
+- No public customer-facing interface.
+- No unnecessary user profiles.
+
+The application should open directly into the main Photo Studio workspace.
+
+Use Firebase for persistent application settings, supported metadata, saved project information and processing history.
+
+Use browser IndexedDB for local image storage and reusable image files.
+
+Use LocalStorage for lightweight preferences and interface settings.
+
+The application must continue to work with previously saved local images even if Firebase is temporarily unavailable.
+
+Do not upload original customer photographs to Firebase automatically.
+
+# 3. COMPLETE UI/UX DESIGN SYSTEM
+
+## Design Direction: Premium Liquid Glass / Glassmorphism
+
+Create a premium, modern interface inspired by futuristic operating-system design and liquid-glass UI.
+
+The interface should feel like professional desktop studio software rather than a normal website.
+
+Visual requirements:
+
+- Premium glass panels.
+- Translucent surfaces.
+- Subtle background blur.
+- Soft shadows.
+- Elegant rounded corners.
+- Fine borders.
+- Smooth transitions.
+- Refined typography.
+- Carefully designed icons.
+- Balanced spacing.
+- Professional visual hierarchy.
+- Subtle depth and floating-panel effects.
+
+Avoid excessive gradients, excessive animations, oversized buttons and unnecessary decorative elements.
+
+The software must remain lightweight and responsive.
+
+## Default Theme
+
+Light Mode must be enabled by default.
+
+Provide Dark Mode as an optional theme.
+
+The theme selection must persist between sessions.
+
+## Language System
+
+Support exactly two interface languages:
+
+1. English — Default.
+2. বাংলা — Bengali.
+
+Every interface element must support both languages, including:
+
+- Navigation.
+- Settings.
+- Buttons.
+- Labels.
+- Tooltips.
+- Notifications.
+- Error messages.
+- Processing status.
+- Export options.
+- API configuration.
+- Confirmation dialogs.
+
+Changing language must immediately update the entire interface without reloading the application.
+
+# 4. MAIN WORKSPACE DESIGN
+
+The main workspace is the primary working area.
+
+Do not create a conventional dashboard with unnecessary statistics, cards and graphs.
+
+The application should open directly into the photo editing and printing workspace.
+
+Use three main interface areas:
+
+### A. Left Control Panel
+
+A vertically organized control panel containing:
+
+- Upload Images.
+- Background Settings.
+- Image Quantity.
+- Photo Size.
+- Photo Ratio.
+- Paper / Artboard Size.
+- Image Adjustments.
+- Photo Rotation.
+- Layout Controls.
+- Passport Photo Quantity.
+- Stamp Photo Quantity.
+- Export Settings.
+
+The panel must be organized into collapsible sections to maintain a clean interface.
+
+### B. Central Artboard / Canvas
+
+The central workspace should contain a large interactive artboard.
+
+Features:
+
+- Live photo preview.
+- Drag-and-drop image placement.
+- Move photographs freely.
+- Rotate individual photographs.
+- Resize photographs proportionally.
+- Select multiple photographs.
+- Move multiple selected photographs.
+- Rotate multiple selected photographs together.
+- Duplicate photographs.
+- Delete photographs.
+- Align photographs.
+- Distribute photographs evenly.
+- Undo and Redo.
+- Zoom In and Zoom Out.
+- Fit Artboard to Screen.
+- Show and Hide Guides.
+- Show and Hide Margins.
+- Snap to Grid.
+- Show actual physical dimensions.
+
+The artboard should accurately represent the selected printing paper.
+
+### C. Preview / Image Upload Area
+
+Provide an image-upload interface with:
+
+- Drag-and-drop upload.
+- Browse Files.
+- Multiple Image Upload.
+- Single Image Upload.
+- Image Preview.
+- File Name.
+- Image Dimensions.
+- Processing Status.
+
+After uploading, show the photograph in the editing workspace.
+
+Do not automatically start unnecessary AI processing.
+
+# 5. IMAGE PROCESSING ENGINE
+
+This is one of the most important parts of the application.
+
+The application must intelligently determine which operations actually require an external API.
+
+## Automatic Processing Workflow
+
+After uploading an image:
+
+1. Read the original image.
+2. Analyse its dimensions and orientation.
+3. Detect whether the image is tilted.
+4. Identify possible lighting and exposure issues.
+5. Prepare the image for processing.
+6. Determine whether background removal is necessary.
+7. Use the configured Background Removal API only when required.
+8. Perform supported image enhancements.
+9. Generate a transparent PNG when background removal is requested.
+10. Display the processed result in the editing workspace.
+
+## Critical API Usage Rule
+
+An API being configured does NOT mean it should automatically be used.
+
+Only call an API when the selected operation genuinely requires it.
+
+Examples:
+
+- Moving an image: No API.
+- Rotating an image: No API.
+- Cropping an image: No API.
+- Resizing an image: No API.
+- Changing background colour after successful background removal: No API.
+- Adjusting brightness: No API.
+- Adjusting contrast: No API.
+- Adjusting sharpness: No API.
+- Creating photo layouts: No API.
+- Exporting JPEG: No API.
+- Exporting PDF: No API.
+- Printing: No API.
+- Removing an existing background: Use an enabled Background Removal provider.
+- AI clothing replacement: Use an enabled AI Image Editing provider.
+
+Never consume API credits unnecessarily.
+
+# 6. BACKGROUND REMOVAL SYSTEM
+
+Integrate a flexible cloud-based Background Removal system.
+
+The application must support multiple API providers.
+
+Design the integration using independent provider adapters so additional compatible services can be configured without rewriting the image editor.
+
+Potential provider integrations should include:
+
+- Photoroom API.
+- remove.bg API.
+- Clipdrop API.
+- Other compatible Background Removal APIs.
+- Gemini integration where the selected model and API capabilities genuinely support the required operation.
+
+Do not assume every provider has a free tier.
+
+Do not advertise a paid provider as free.
+
+Each provider must have its own configuration and enable/disable control.
+
+## Background Removal Output
+
+The output should be a transparent PNG.
+
+Requirements:
+
+- Preserve original facial identity.
+- Preserve natural hair details.
+- Preserve ears.
+- Preserve shoulders.
+- Preserve clothing boundaries.
+- Avoid removing important body parts.
+- Avoid artificial edges.
+- Avoid unwanted transparent holes.
+- Preserve natural proportions.
+
+Do not claim 100% identity preservation unless technically verified.
+
+Display the processed image for inspection before export.
+
+# 7. BACKGROUND COLOUR SYSTEM
+
+Provide professional studio background options.
+
+Default background:
+
+**White (#FFFFFF)**
+
+Additional presets:
+
+- White.
+- Light Blue.
+- Passport Blue.
+- Green.
+- Light Grey.
+- Dark Grey.
+- Custom Colour.
+
+Provide a colour picker for custom colours.
+
+Allow users to enter HEX and RGB values.
+
+The background must update instantly on the artboard.
+
+The background colour should be applied behind the transparent photograph.
+
+Changing the background colour must not trigger another Background Removal API call if a transparent cutout already exists.
+
+Allow the operator to save favourite background colours.
+
+# 8. PHOTO ENHANCEMENT & CORRECTION
+
+Include a comprehensive image-adjustment panel.
+
+## Automatic Image Enhancement
+
+Provide optional automatic corrections:
+
+- Auto Brightness.
+- Auto Contrast.
+- Exposure Correction.
+- Shadow Recovery.
+- Highlight Adjustment.
+- White Balance.
+- Sharpness Enhancement.
+- Noise Reduction.
+- Colour Correction.
+
+## Manual Controls
+
+Provide adjustable sliders for:
+
+- Brightness.
+- Contrast.
+- Exposure.
+- Highlights.
+- Shadows.
+- Saturation.
+- Temperature.
+- Tint.
+- Sharpness.
+- Noise Reduction.
+
+Include:
+
+- Before / After Comparison.
+- Reset Adjustments.
+- Undo.
+- Redo.
+
+All adjustments must be non-destructive.
+
+Preserve the original image so the operator can return to it at any time.
+
+## Tilt & Straightening Correction
+
+Provide:
+
+- Automatic Orientation Detection.
+- Auto Straighten.
+- Manual Rotation.
+- Fine Rotation Adjustment.
+- Horizontal Alignment.
+- Vertical Alignment.
+
+Allow small angle corrections, such as -15° to +15°.
+
+The operator must be able to inspect and confirm automatic corrections.
+
+Do not automatically alter facial geometry.
+
+# 9. AI CLOTHING REPLACEMENT
+
+Include a professional AI Clothing Replacement tool.
+
+This feature is optional and must only execute when the operator explicitly selects it.
+
+Provide clothing categories such as:
+
+- Formal Shirt.
+- Business Suit.
+- Blazer.
+- Formal Office Wear.
+- Professional Studio Clothing.
+- Custom Clothing Instructions.
+
+Provide a preview before accepting the result.
+
+CRITICAL RULES:
+
+- Do not automatically change clothing during ordinary background processing.
+- Do not call Gemini or any image-editing API unless the operator explicitly requests clothing replacement.
+- Do not change facial identity.
+- Do not modify facial features intentionally.
+- Preserve natural body proportions.
+- Preserve hairstyle.
+- Preserve skin tone.
+- Do not change the background unless separately requested.
+- Always retain the original image.
+
+Use only an image-editing model/API that supports the required operation.
+
+Clearly explain that generative AI may change some details of the original photograph and that results require human verification.
+
+# 10. PHOTO SIZE & RATIO SYSTEM
+
+Provide professional photo-size presets.
+
+Include:
+
+- Passport Size.
+- Stamp Size.
+- Custom Photo Size.
+- Custom Width.
+- Custom Height.
+- Unit Selection.
+
+Supported measurement units:
+
+- Millimetres (mm).
+- Centimetres (cm).
+- Inches (in).
+- Pixels (px).
+
+Provide common passport and studio photo presets.
+
+Include configurable country-specific presets, including Bangladesh passport-photo requirements.
+
+Do not hardcode an unverified official dimension as universally valid.
+
+Allow custom dimensions.
+
+## Aspect Ratio Protection
+
+This is a critical requirement.
+
+Never stretch or distort photographs.
+
+Preserve the original image aspect ratio during resizing.
+
+Allow the operator to choose:
+
+- Fit.
+- Fill.
+- Crop.
+- Manual Positioning.
+
+When cropping, show the crop boundaries and preserve the original source.
+
+The selected output dimensions must be respected without distorting the subject.
+
+# 11. QUANTITY & MULTI-SIZE PHOTO MANAGEMENT
+
+Provide complete quantity management.
+
+The left control panel must contain quantity input fields.
+
+Example:
+
+Selected photo size: 35 × 45 mm.
+
+Quantity: 2.
+
+The system must automatically place two copies of that photograph on the selected artboard.
+
+Allow different quantities for different photo sizes.
+
+Example:
+
+- Passport Size: 4 copies.
+- Stamp Size: 6 copies.
+- Custom Studio Size: 2 copies.
+
+All photographs must appear on the same artboard when selected.
+
+Automatically arrange them to fit the available paper space.
+
+Provide:
+
+- Auto Layout.
+- Manual Layout.
+- Equal Spacing.
+- Grid Arrangement.
+- Custom Spacing.
+- Horizontal Alignment.
+- Vertical Alignment.
+- Auto Fit to Paper.
+
+The operator must be able to manually move, rotate and arrange individual photographs after automatic placement.
+
+## Group Rotation
+
+Provide two rotation modes:
+
+1. Individual Rotation.
+2. Rotate All Selected Photos Together.
+
+Group rotation must preserve the relative positioning of the selected photographs.
+
+Never distort the photographs.
+
+# 12. ARTBOARD & PAPER SIZE MANAGEMENT
+
+Provide professional printing-paper presets:
+
+- 4 × 6 inches.
+- 5 × 7 inches.
+- A4.
+- A5.
+- Letter.
+- Custom Paper Size.
+
+Allow:
+
+- Portrait Orientation.
+- Landscape Orientation.
+- Custom Width.
+- Custom Height.
+- Paper Margins.
+- Image Spacing.
+- Safe Printing Area.
+
+When the paper orientation changes, intelligently rearrange the layout if requested.
+
+Do not automatically change the actual physical dimensions of individual photographs.
+
+Provide a live paper preview.
+
+# 13. SINGLE IMAGE & BULK PROCESSING
+
+Support two complete working modes.
+
+## Mode A: Single Photo Processing
+
+Allow the operator to:
+
+1. Upload one image.
+2. Remove its background if required.
+3. Change the background.
+4. Enhance the image.
+5. Adjust the image.
+6. Select the photo size.
+7. Export the result.
+8. Save the reusable processed image locally.
+
+## Mode B: Bulk Photo Processing
+
+Allow multiple photographs to be uploaded simultaneously.
+
+Provide:
+
+- Batch Upload.
+- Batch Background Removal.
+- Batch Enhancement.
+- Batch Background Colour.
+- Batch Size Selection.
+- Batch Quantity.
+- Batch Layout.
+- Batch Export.
+
+Display processing progress for every image.
+
+Allow the operator to pause or cancel pending processing tasks.
+
+Handle errors without losing already completed images.
+
+# 14. REUSABLE SINGLE PHOTO LIBRARY
+
+Create a local photo library for previously processed individual photographs.
+
+This feature is particularly important for repeat studio customers.
+
+Workflow:
+
+1. Process an individual photograph.
+2. Save its transparent PNG or processed image locally.
+3. Assign an optional customer/reference name.
+4. Store the image in IndexedDB.
+5. Open the Photo Studio again later.
+6. Select the saved photograph.
+7. Load it into the workspace.
+8. Choose a new quantity.
+9. Choose passport size, stamp size or custom size.
+10. Select a background colour.
+11. Arrange it on the artboard.
+12. Export or print.
+
+If the background is already correct, do not perform unnecessary processing.
+
+If a new background is requested, reuse the saved transparent cutout where available.
+
+Never require the operator to repeat the original background-removal process when a suitable transparent image is already saved.
+
+Provide:
+
+- Save Image.
+- Open Saved Images.
+- Rename.
+- Delete.
+- Search.
+- Preview.
+- Reuse.
+
+All locally saved photographs must remain available after refreshing or reopening the website on the same device/browser, subject to browser storage availability.
+
+Provide an option to export and back up saved images.
+
+# 15. EXPORT SYSTEM
+
+Create a professional export interface.
+
+After clicking Export, show three primary options:
+
+1. Download PDF.
+2. Download JPEG.
+3. Print.
+
+## A. PDF Download
+
+Generate a print-ready PDF.
+
+Requirements:
+
+- Preserve the selected physical paper size.
+- Preserve individual photo dimensions.
+- Preserve layout positioning.
+- Preserve spacing and margins.
+- Support portrait and landscape.
+- Support high-resolution output.
+- Support configurable print DPI.
+
+The PDF must not automatically resize photographs to fill the page.
+
+Allow the operator to select the output DPI.
+
+Recommended options:
+
+- 150 DPI.
+- 200 DPI.
+- 300 DPI.
+- 350 DPI.
+- Custom DPI.
+
+## B. JPEG Download
+
+Provide bulk JPEG export.
+
+All photographs placed on the artboard must be exported.
+
+The preferred output should be a ZIP archive containing separate JPEG files.
+
+Also provide an option to download the complete artboard as one JPEG.
+
+Preserve the selected paper dimensions and output resolution.
+
+## C. Print
+
+Provide a Print button.
+
+Use the browser's native printing functionality.
+
+Open the operating system's available print dialog.
+
+Allow the operator to select a connected printer.
+
+Support printers available through:
+
+- USB.
+- Wi-Fi.
+- Network printing.
+- Operating-system printer drivers.
+
+IMPORTANT TECHNICAL REQUIREMENT:
+
+A normal browser-based website cannot independently enumerate every connected printer or silently send a print job directly to an arbitrary printer.
+
+Use the native browser/system print dialog so available printers can be selected.
+
+Do not falsely display printer availability.
+
+Optimize the print layout to preserve physical dimensions and avoid unwanted browser scaling.
+
+# 16. FULL-SCREEN SETTINGS PAGE
+
+Create a dedicated Settings icon in the main interface.
+
+When clicked, open a complete full-screen Settings page.
+
+Do not use a tiny dropdown or small modal for the main Settings interface.
+
+The Settings page must have clear sections and navigation.
+
+Include:
+
+1. General Settings.
+2. Language.
+3. Appearance.
+4. Background Removal API.
+5. AI Image Editing API.
+6. API Provider Management.
+7. API Usage & Limits.
+8. Provider Priority.
+9. Automatic Failover.
+10. Local Storage Management.
+11. Firebase Configuration Status.
+12. Data Backup & Restore.
+13. About Photo Studio.
+
+Include a prominent Back to Studio control.
+
+Settings must persist between sessions.
+
+# 17. MULTIPLE API PROVIDER MANAGEMENT
+
+This is one of the most important requirements.
+
+The operator must be able to configure multiple API providers from Settings.
+
+Do not limit the application to one API key or one API account.
+
+Support multiple API accounts from the same provider.
+
+Example:
+
+- Photoroom Account 1.
+- Photoroom Account 2.
+- Photoroom Account 3.
+- remove.bg Account 1.
+- remove.bg Account 2.
+- Other compatible providers.
+- Gemini API configuration.
+
+Each account must be independently configurable.
+
+## Add API Provider
+
+Provide an Add API Provider button.
+
+When clicked, open a configuration form containing:
+
+- Provider Name.
+- Service Category.
+- API Key.
+- API Endpoint, if required.
+- Account Label.
+- Priority.
+- Daily Limit.
+- Monthly Limit.
+- Optional Manual Credit Limit.
+- Enable / Disable.
+- Test Connection.
+- Save Configuration.
+
+Allow multiple entries from the same provider.
+
+## API Provider Categories
+
+Separate API providers into two categories:
+
+A. Background Removal.
+
+B. AI Image Editing / Clothing Replacement.
+
+Do not use an Image Editing API for ordinary background removal unless it genuinely supports that operation.
+
+Do not use a Background Removal API for clothing replacement unless it explicitly supports that operation.
+
+## Gemini Integration
+
+Include Gemini as an optional configurable provider.
+
+Support the relevant Gemini models through a provider adapter.
+
+Do not assume that every Gemini model supports image editing or that every image-editing feature is included in the Free Tier.
+
+Do not automatically consume paid Gemini services.
+
+# 18. API PRIORITY & AUTOMATIC FAILOVER
+
+Implement a reliable automatic provider-switching system.
+
+The operator must be able to add multiple API accounts and assign their priorities.
+
+Example:
+
+Priority 1: Photoroom Account 1.
+
+Priority 2: Photoroom Account 2.
+
+Priority 3: Photoroom Account 3.
+
+Priority 4: remove.bg Account 1.
+
+Priority 5: Another compatible provider.
+
+The system should use only one provider at a time for a given operation.
+
+## Automatic Switching Logic
+
+When a provider reaches its usage limit:
+
+1. Detect the quota-related error.
+2. Mark the affected account as quota exhausted.
+3. Temporarily deactivate it for the relevant operation.
+4. Save its status.
+5. Move to the next enabled provider.
+6. Continue processing using the next eligible provider.
+
+If all accounts of one provider are exhausted, move to another compatible provider.
+
+If every enabled provider is exhausted, show a clear notification.
+
+Do not silently fail.
+
+## Automatic Account Status
+
+Each API account must have a status:
+
+- Active.
+- Disabled.
+- Quota Exhausted.
+- Temporarily Unavailable.
+- Authentication Error.
+- Connection Error.
+- Needs Configuration.
+
+The operator must be able to manually enable or disable accounts.
+
+When a quota period resets, the system may reactivate the account only when a reliable reset date or successful quota check is available.
+
+Do not assume that every provider automatically renews monthly.
+
+## Important Usage Tracking Rule
+
+Display:
+
+- Provider Name.
+- Account Label.
+- Enabled Status.
+- Priority.
+- Successful Calls.
+- Failed Calls.
+- Estimated Remaining Credits.
+- Daily Usage.
+- Monthly Usage.
+- Last Successful Request.
+- Last Error.
+- Reset Date, if known.
+
+Where an API provides an official usage endpoint, retrieve actual usage information.
+
+Where no official usage endpoint exists, display estimated usage based on locally recorded successful requests and manually configured limits.
+
+Clearly distinguish estimated usage from verified provider-reported usage.
+
+Never fabricate remaining credit values.
+
+# 19. API SECURITY & COST CONTROL
+
+This is a private, single-operator application, but API credentials must still be protected.
+
+Requirements:
+
+- Never hardcode API keys into source code.
+- Never expose secret keys in public repositories.
+- Never place API keys inside generated export files.
+- Do not send API keys to analytics services.
+- Do not automatically activate a paid API.
+- Do not automatically purchase credits.
+- Do not use a paid provider without explicit operator authorization.
+
+Provide a clear Free-Only / Paid-Allowed setting for each provider.
+
+When Free-Only is enabled, the application must not intentionally use paid operations.
+
+For direct browser-based API integrations, explain the limitations of storing keys locally. Prefer server-side secret handling whenever a provider requires protected credentials.
+
+For this private single-user application, allow device-local credential storage as an option, with an explicit security warning. Do not claim browser LocalStorage is fully secure or encrypted merely because it is private.
+
+If Firebase is used to store API credentials, do not expose them through unrestricted Firestore rules. Without an authenticated server-side identity, public Firestore access must not be treated as secure secret storage.
+
+# 20. FIREBASE INTEGRATION
+
+Integrate Firebase using the configuration supplied by the operator after this Master Prompt.
+
+The Firebase configuration will be appended separately.
+
+Do not invent Firebase credentials.
+
+Do not replace the supplied configuration with sample values.
+
+Create a clean Firebase integration layer.
+
+Use Firebase services only where appropriate.
+
+Suggested usage:
+
+- Firestore: Application settings and supported metadata.
+- Firestore: API account metadata and processing history, without exposing secret keys.
+- IndexedDB: Original photographs and reusable processed images.
+- LocalStorage: Lightweight UI preferences.
+- Firebase: Optional synchronization of non-sensitive settings and project metadata.
+
+Do not automatically upload photographs to Firebase Storage.
+
+Do not require a login screen.
+
+If anonymous Firebase authentication or another protected identity mechanism is technically necessary for secure cloud synchronization, explain the requirement rather than weakening security rules.
+
+The application must support local-first operation when Firebase is unavailable.
+
+# 21. HISTORY & PROJECT MANAGEMENT
+
+Provide a local processing history.
+
+Display:
+
+- Image Name.
+- Processing Date.
+- Background Used.
+- Photo Size.
+- Quantity.
+- Export Type.
+- Processing Status.
+
+Allow the operator to:
+
+- Reopen a saved project.
+- Reuse an image.
+- Duplicate a project.
+- Rename a project.
+- Delete a project.
+- Clear history.
+
+Use IndexedDB for locally stored image data.
+
+Use Firebase for appropriate persistent metadata when configured.
+
+A saved project should retain the layout, image references, photo dimensions, background settings and other relevant editing information.
+
+# 22. EDITING WORKFLOW & INTERACTION
+
+Provide professional editing interactions.
+
+Include:
+
+- Drag and Drop.
+- Multi-Selection.
+- Keyboard Shortcuts.
+- Undo.
+- Redo.
+- Copy.
+- Paste.
+- Duplicate.
+- Delete.
+- Select All.
+- Deselect All.
+- Zoom.
+- Pan.
+- Rotate.
+- Align.
+- Distribute.
+- Fit to Canvas.
+- Reset Layout.
+
+Provide selection handles and rotation controls.
+
+Show visual guides while moving images.
+
+Use snapping where appropriate.
+
+Make the workspace comfortable on desktop, tablet and mobile devices.
+
+Prioritize desktop studio use while maintaining responsive mobile support.
+
+# 23. PERFORMANCE & IMAGE QUALITY
+
+The application must handle high-resolution photographs.
+
+Requirements:
+
+- Efficient image decoding.
+- Non-destructive editing.
+- Efficient canvas rendering.
+- Background processing where supported.
+- Avoid unnecessary image recompression.
+- Preserve original files.
+- Prevent memory leaks.
+- Handle large batches gracefully.
+- Provide progress indicators.
+- Recover from failed processing tasks.
+
+Use appropriate image libraries for the required operations.
+
+Possible technologies include:
+
+- HTML5 Canvas.
+- Web APIs.
+- IndexedDB.
+- JSZip.
+- PDF generation libraries.
+- Image-processing libraries.
+- Compatible API SDKs.
+
+Do not reduce output resolution unnecessarily.
+
+Use the selected DPI and physical dimensions when generating print-ready files.
+
+# 24. ERROR HANDLING
+
+Create understandable error messages.
+
+Handle:
+
+- Invalid image files.
+- Unsupported formats.
+- Oversized files.
+- API authentication failures.
+- API quota exhaustion.
+- API rate limits.
+- Network failures.
+- Firebase connection errors.
+- Local storage limitations.
+- Export failures.
+- PDF generation failures.
+- Print failures.
+
+When an API fails, attempt the next eligible provider only if the error is retryable or provider-specific.
+
+Do not repeatedly retry invalid credentials.
+
+Do not duplicate successful charges or API requests unnecessarily.
+
+Never discard completed processing results because another image failed.
+
+# 25. REQUIRED APPLICATION STRUCTURE
+
+Build a maintainable application architecture.
+
+Separate the following logical modules:
+
+1. Main Workspace.
+2. Settings.
+3. API Provider Manager.
+4. API Failover Engine.
+5. Background Removal Engine.
+6. AI Image Editing Engine.
+7. Image Enhancement Engine.
+8. Image Transformation Engine.
+9. Photo Size Manager.
+10. Quantity Manager.
+11. Artboard Manager.
+12. Layout Engine.
+13. Export Engine.
+14. PDF Generator.
+15. JPEG Exporter.
+16. Print Manager.
+17. Local Photo Library.
+18. Project Manager.
+19. Firebase Integration.
+20. Local Database.
+21. Language Manager.
+22. Theme Manager.
+
+Use reusable components and clean separation of responsibilities.
+
+Avoid putting the entire application logic into one giant component.
+
+# 26. FUNCTIONAL TESTING REQUIREMENTS
+
+Before declaring the application complete, test every major feature.
+
+### Test 1: Background Removal
+Upload a portrait and remove the background.
+
+Verify hair, face, ears and shoulders.
+
+### Test 2: Background Colour
+Change the transparent image background from white to blue and green.
+
+Verify that no new API request occurs.
+
+### Test 3: Image Enhancement
+Adjust brightness, contrast and sharpness.
+
+Verify that the original remains recoverable.
+
+### Test 4: Rotation
+Rotate an individual photo and then rotate multiple photos together.
+
+Verify that the original proportions remain intact.
+
+### Test 5: Multi-Size Layout
+Place passport-size and stamp-size photos on one artboard.
+
+Verify their physical dimensions.
+
+### Test 6: Quantity
+Set passport quantity to 4 and stamp quantity to 6.
+
+Verify that the correct number of images appears.
+
+### Test 7: API Failover
+Configure multiple API accounts.
+
+Simulate a quota-exhausted response.
+
+Verify that the next eligible account is used.
+
+### Test 8: Single Photo Library
+Save an individual processed photograph.
+
+Reload the website.
+
+Verify that the saved image can be reused without repeating unnecessary processing.
+
+### Test 9: Bulk Export
+Export all artboard photographs as separate JPEG files in a ZIP archive.
+
+### Test 10: PDF Export
+Generate a PDF and verify paper dimensions, photo dimensions and print layout.
+
+### Test 11: Printing
+Open the native print dialog and verify the selected paper layout.
+
+### Test 12: Settings
+Test language, theme, provider configuration, account priority and API status persistence.
+
+### Test 13: Firebase
+Verify Firebase configuration, database connectivity and local-first operation.
+
+Do not mark a test successful unless the feature actually works.
+
+# 27. FINAL DEVELOPMENT INSTRUCTIONS
+
+Follow these instructions strictly:
+
+1. Build the complete application, not a visual mockup.
+2. Include all requirements in this prompt.
+3. Do not remove features to simplify development.
+4. Do not create fake API integrations.
+5. Do not display fake usage statistics.
+6. Do not hardcode API credentials.
+7. Do not use paid services without explicit authorization.
+8. Do not automatically call AI APIs for operations that can be completed locally.
+9. Do not distort photographs.
+10. Do not change facial identity intentionally.
+11. Preserve original images.
+12. Make all settings persistent.
+13. Make all buttons functional.
+14. Ensure export files are genuinely downloadable.
+15. Ensure the application can recover from errors.
+16. Make the interface visually polished and professional.
+17. Verify every major workflow before completion.
+18. Do not leave placeholder sections or unfinished tools.
+
+**FINAL ACCEPTANCE CRITERIA:**
+
+The finished Photo Studio application must work as a complete personal professional photo studio workstation.
+
+The operator must be able to upload a photograph, correct its lighting and orientation, remove its background when needed, change its background colour, replace clothing through an explicitly requested AI operation, select photo sizes, configure quantities, arrange multiple photo sizes on one artboard, save reusable photographs, download JPEG files, generate print-ready PDFs and print using the system print dialog.
+
+The operator must also be able to configure multiple API providers, add multiple accounts from the same provider, monitor usage, enable or disable individual accounts and automatically switch to another eligible account when limits are reached.
+
+All of this must be available from the initial application build.
+
+**Build Photo Studio as a complete, polished, dependable and fully functional personal studio application.**

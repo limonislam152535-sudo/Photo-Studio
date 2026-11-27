@@ -1,0 +1,6 @@
+{
+  "name": "Photo Studio",
+  "description": "Professional Passport Photo, Studio Photo Editing, Multi-Size Layout, and Print Workstation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
