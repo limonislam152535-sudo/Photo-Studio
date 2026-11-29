@@ -1,6 +1,7 @@
 import { analyzeImagePixels, applyPixelAdjustments, DEFAULT_ADJUSTMENTS } from '../core/enhancement';
 import { executeWithProviderFailover, FailoverResult } from '../core/failoverEngine';
 import { computeAspectSafeDrawRect } from '../core/units';
+import { upscaleAndSharpenRgba } from '../core/upscale';
 import {
   ApiProviderAccount,
   CropRect,
@@ -15,7 +16,7 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/bmp', 'im
 
 export const SAMPLE_PORTRAIT_URL = '/src/assets/images/sample_studio_portrait_1795504620741.jpg';
 
-import { hasTransparentAlphaPixels } from '../core/cropMath';
+import { centerAspectCrop, hasTransparentAlphaPixels } from '../core/cropMath';
 
 export function loadHtmlImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -108,9 +109,15 @@ export async function analyzeImageFromDataUrl(dataUrl: string): Promise<{
   };
 }
 
-export async function createStudioAssetFromFile(file: File): Promise<StudioPhotoAsset> {
+export async function createStudioAssetFromFile(
+  file: File,
+  targetSize?: { widthMm: number; heightMm: number }
+): Promise<StudioPhotoAsset> {
   const dataUrl = await readFileAsDataUrl(file);
   const { widthPx, heightPx, analysis, hasExistingTransparency } = await analyzeImageFromDataUrl(dataUrl);
+  const initialCrop = targetSize
+    ? centerAspectCrop(widthPx, heightPx, targetSize.widthMm, targetSize.heightMm, 0.94)
+    : { x: 0.05, y: 0.05, width: 0.9, height: 0.9 };
   return {
     id: `asset_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     fileName: file.name,
@@ -123,7 +130,7 @@ export async function createStudioAssetFromFile(file: File): Promise<StudioPhoto
     heightPx,
     adjustments: { ...DEFAULT_ADJUSTMENTS },
     fitMode: 'fill',
-    cropRect: { x: 0.05, y: 0.05, width: 0.9, height: 0.9 },
+    cropRect: initialCrop,
     panOffset: { x: 0, y: 0, scale: 1 },
     analysis,
     hasExistingTransparency,
@@ -203,6 +210,7 @@ export async function renderProcessedPhotoCanvas(
     forceOpaqueBackground?: string;
     cropRectOverride?: CropRect;
     fitModeOverride?: PhotoFitMode;
+    highClarityUpscale?: boolean;
   }
 ): Promise<HTMLCanvasElement> {
   const forceOriginal = Boolean(options?.forceOriginal);
@@ -228,9 +236,11 @@ export async function renderProcessedPhotoCanvas(
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  // Prepare rotated & adjusted working source canvas
+  // Prepare rotated & adjusted working source canvas (preserve full native resolution when upscaling)
   const adj = forceOriginal ? DEFAULT_ADJUSTMENTS : asset.adjustments;
-  const maxWork = options?.maxPreviewDim ?? 2400;
+  const maxWork = options?.highClarityUpscale
+    ? Math.max(img.naturalWidth, img.naturalHeight, options?.maxPreviewDim ?? 3200)
+    : options?.maxPreviewDim ?? 2400;
   const workScale = Math.min(1, maxWork / Math.max(img.naturalWidth, img.naturalHeight));
   const rawW = Math.max(1, Math.round(img.naturalWidth * workScale));
   const rawH = Math.max(1, Math.round(img.naturalHeight * workScale));
@@ -276,6 +286,44 @@ export async function renderProcessedPhotoCanvas(
     options?.cropRectOverride ?? asset.cropRect,
     asset.panOffset
   );
+
+  const dstW = Math.max(1, Math.round(rect.dw));
+  const dstH = Math.max(1, Math.round(rect.dh));
+  const srcCropW = Math.max(1, Math.round(rect.sw));
+  const srcCropH = Math.max(1, Math.round(rect.sh));
+
+  if (options?.highClarityUpscale && (dstW > srcCropW || dstH > srcCropH)) {
+    const cropCanvas = document.createElement('canvas');
+    cropCanvas.width = srcCropW;
+    cropCanvas.height = srcCropH;
+    const cropCtx = cropCanvas.getContext('2d');
+    if (cropCtx) {
+      cropCtx.drawImage(
+        workCanvas,
+        rect.sx,
+        rect.sy,
+        rect.sw,
+        rect.sh,
+        0,
+        0,
+        srcCropW,
+        srcCropH
+      );
+      const srcImgData = cropCtx.getImageData(0, 0, srcCropW, srcCropH);
+      const upscaledRgba = upscaleAndSharpenRgba(srcImgData.data, srcCropW, srcCropH, dstW, dstH);
+
+      const upCanvas = document.createElement('canvas');
+      upCanvas.width = dstW;
+      upCanvas.height = dstH;
+      const upCtx = upCanvas.getContext('2d');
+      if (upCtx) {
+        const outImgData = new ImageData(new Uint8ClampedArray(upscaledRgba), dstW, dstH);
+        upCtx.putImageData(outImgData, 0, 0);
+        ctx.drawImage(upCanvas, rect.dx, rect.dy, dstW, dstH);
+        return canvas;
+      }
+    }
+  }
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';

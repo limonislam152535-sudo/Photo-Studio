@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Printer, ExternalLink, FileText, X } from 'lucide-react';
+import { Printer, ExternalLink, FileText, Upload, X } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { LeftControlPanel } from './components/LeftControlPanel';
 import { PhotoshopToolbar } from './components/PhotoshopToolbar';
@@ -161,6 +161,11 @@ export default function App() {
   const [printFallbackOpen, setPrintFallbackOpen] = useState<boolean>(false);
   const printFallbackLinkRef = useRef<HTMLAnchorElement>(null);
 
+  // Global drag-and-drop overlay state (works anywhere on screen)
+  const [isGlobalDragOver, setIsGlobalDragOver] = useState<boolean>(false);
+  const [isStageDragOver, setIsStageDragOver] = useState<boolean>(false);
+  const globalDragDepthRef = useRef<number>(0);
+
   const lang: Language = preferences.language;
 
   const notify = useCallback((message: string, type: 'info' | 'error' | 'success' = 'info') => {
@@ -312,6 +317,10 @@ export default function App() {
     fileList: FileList | File[],
     opts?: { dropPointMm?: { xMm: number; yMm: number } }
   ) => {
+    globalDragDepthRef.current = 0;
+    setIsGlobalDragOver(false);
+    setIsStageDragOver(false);
+
     const files = Array.from(fileList);
     if (files.length === 0) return;
 
@@ -323,7 +332,10 @@ export default function App() {
         continue;
       }
       try {
-        const asset = await createStudioAssetFromFile(f);
+        const asset = await createStudioAssetFromFile(f, {
+          widthMm: targetCropSize.widthMm,
+          heightMm: targetCropSize.heightMm,
+        });
         loaded.push({
           ...asset,
           backgroundColor: asset.hasExistingTransparency
@@ -377,6 +389,101 @@ export default function App() {
       );
     }
   };
+
+  const handleUploadFilesRef = useRef(handleUploadFiles);
+  handleUploadFilesRef.current = handleUploadFiles;
+
+  // Global drag-and-drop & clipboard paste anywhere on the interface
+  useEffect(() => {
+    const hasFiles = (dt: DataTransfer | null): boolean => {
+      if (!dt) return false;
+      if (dt.files && dt.files.length > 0) return true;
+      return Array.from(dt.types || []).includes('Files');
+    };
+
+    const onDragEnter = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      globalDragDepthRef.current += 1;
+      setIsGlobalDragOver(true);
+    };
+
+    const onDragOver = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      setIsGlobalDragOver(true);
+    };
+
+    const onDragLeave = (e: DragEvent) => {
+      if (globalDragDepthRef.current <= 0) return;
+      e.preventDefault();
+      globalDragDepthRef.current = Math.max(0, globalDragDepthRef.current - 1);
+      if (globalDragDepthRef.current === 0) {
+        setIsGlobalDragOver(false);
+        setIsStageDragOver(false);
+      }
+    };
+
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      globalDragDepthRef.current = 0;
+      setIsGlobalDragOver(false);
+      setIsStageDragOver(false);
+
+      const extracted: File[] = [];
+      if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+        extracted.push(...Array.from(e.dataTransfer.files));
+      } else if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
+        for (const item of Array.from(e.dataTransfer.items)) {
+          if (item.kind === 'file') {
+            const f = item.getAsFile();
+            if (f) extracted.push(f);
+          }
+        }
+      }
+
+      if (extracted.length > 0) {
+        void handleUploadFilesRef.current(extracted);
+      }
+    };
+
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+        return;
+      }
+      const files: File[] = [];
+      if (e.clipboardData?.files && e.clipboardData.files.length > 0) {
+        files.push(...Array.from(e.clipboardData.files));
+      } else if (e.clipboardData?.items) {
+        for (const item of Array.from(e.clipboardData.items)) {
+          if (item.kind === 'file' && item.type.startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+      }
+      if (files.length > 0) {
+        e.preventDefault();
+        void handleUploadFilesRef.current(files);
+      }
+    };
+
+    window.addEventListener('dragenter', onDragEnter);
+    window.addEventListener('dragover', onDragOver);
+    window.addEventListener('dragleave', onDragLeave);
+    window.addEventListener('drop', onDrop);
+    window.addEventListener('paste', onPaste);
+    return () => {
+      window.removeEventListener('dragenter', onDragEnter);
+      window.removeEventListener('dragover', onDragOver);
+      window.removeEventListener('dragleave', onDragLeave);
+      window.removeEventListener('drop', onDrop);
+      window.removeEventListener('paste', onPaste);
+    };
+  }, []);
 
   const handleLoadSamplePortrait = async () => {
     try {
@@ -637,11 +744,12 @@ export default function App() {
           dpi: preferences.defaultDpi,
           jpegQuality: preferences.defaultJpegQuality,
           includeCutMarks: false,
+          presetId: targetCropSize.presetId,
         },
         fmt
       );
       notify(
-        `Downloaded single photo: ${res.fileName} (${res.widthPx}×${res.heightPx} px · ${targetCropSize.widthMm}×${targetCropSize.heightMm} mm)`,
+        `Downloaded single photo: ${res.fileName} (${res.widthPx}×${res.heightPx} px @ ${res.effectiveDpi} DPI)`,
         'success'
       );
       recordHistory({
@@ -1137,6 +1245,7 @@ export default function App() {
           }
           onUploadFiles={handleUploadFiles}
           onLoadSamplePortrait={handleLoadSamplePortrait}
+          onStageDragChange={setIsStageDragOver}
           onNotify={notify}
         />
 
@@ -1323,6 +1432,28 @@ export default function App() {
           }`}
         >
           {toast.message}
+        </div>
+      )}
+
+      {/* Global Drag-and-Drop Overlay (active anywhere on screen outside artboard stage) */}
+      {isGlobalDragOver && !isStageDragOver && (
+        <div
+          data-testid="global-drop-overlay"
+          className="no-print fixed inset-0 z-50 pointer-events-none bg-sky-950/35 backdrop-blur-[2px] p-4 sm:p-8 flex items-center justify-center"
+        >
+          <div className="w-full h-full rounded-3xl border-2 border-dashed border-sky-400 bg-sky-500/10 flex flex-col items-center justify-center gap-3 text-center px-6">
+            <div className="w-14 h-14 rounded-2xl bg-sky-600 text-white flex items-center justify-center shadow-xl">
+              <Upload className="w-7 h-7" />
+            </div>
+            <div className="px-5 py-3 rounded-2xl glass-panel-solid shadow-2xl space-y-1 max-w-md">
+              <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {t(lang, 'globalDropTitle')}
+              </div>
+              <div className="text-xs text-slate-600 dark:text-slate-300">
+                {t(lang, 'globalDropSubtitle')}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

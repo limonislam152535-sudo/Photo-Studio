@@ -219,4 +219,5 @@ export interface ExportOptions {
   jpegQuality: number; // 0.5 to 1.0
   includeCutMarks: boolean;
   individualFormat?: 'jpeg' | 'png';
+  presetId?: string;
 }

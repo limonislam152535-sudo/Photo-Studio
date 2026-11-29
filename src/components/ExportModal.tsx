@@ -8,7 +8,8 @@ import {
   StudioPhotoAsset,
 } from '../types/studio';
 import { t } from '../i18n/translations';
-import { getOrientedPaperDimensions, mmToPixels, PHOTO_SIZE_PRESETS } from '../core/units';
+import { getOrientedPaperDimensions, PHOTO_SIZE_PRESETS } from '../core/units';
+import { computeUpscaledExportDimensions, enforceMinimumExportDpi } from '../core/upscale';
 import {
   exportFullArtboardJpeg,
   exportFullArtboardPng,
@@ -76,7 +77,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const effectiveDpi = dpiMode === 'custom' ? Math.max(72, Math.min(1200, customDpi)) : Number(dpiMode);
+  const rawRequestedDpi =
+    dpiMode === 'custom' ? Math.max(72, Math.min(1200, customDpi)) : Number(dpiMode);
+  const effectiveDpi = enforceMinimumExportDpi(rawRequestedDpi);
   const { widthMm: paperW, heightMm: paperH } = getOrientedPaperDimensions(
     artboard.widthMm,
     artboard.heightMm,
@@ -88,10 +91,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     jpegQuality,
     includeCutMarks,
     individualFormat,
+    presetId: singlePresetId,
   };
 
-  const singlePxW = mmToPixels(Math.max(5, singleWidthMm), effectiveDpi);
-  const singlePxH = mmToPixels(Math.max(5, singleHeightMm), effectiveDpi);
+  const singleSpec = computeUpscaledExportDimensions({
+    widthMm: Math.max(5, singleWidthMm),
+    heightMm: Math.max(5, singleHeightMm),
+    requestedDpi: rawRequestedDpi,
+    presetId: singlePresetId,
+    fitMode: activeAsset?.fitMode,
+  });
+  const singlePxW = singleSpec.widthPx;
+  const singlePxH = singleSpec.heightPx;
 
   const handleSinglePresetSelect = (presetId: string) => {
     setSinglePresetId(presetId);
@@ -112,7 +123,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       const hMm = Math.max(5, singleHeightMm);
       const res = await exportSingleCroppedPhoto(activeAsset, wMm, hMm, exportOpts, format);
       setStatusMessage(
-        `Single photo downloaded: ${res.fileName} (${res.widthPx}×${res.heightPx} px · ${wMm}×${hMm} mm @ ${effectiveDpi} DPI)`
+        `Single photo downloaded: ${res.fileName} (${res.widthPx}×${res.heightPx} px · ${wMm}×${hMm} mm @ ${res.effectiveDpi} DPI)`
       );
       onRecordExport('SINGLE_IMAGE', 'completed', `${res.fileName} (${wMm}×${hMm}mm)`);
     } catch (err: unknown) {
@@ -363,8 +374,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                     {t(language, 'singlePhotoSection')}
                   </div>
-                  <div className="text-[11px] font-mono-num text-sky-700 dark:text-sky-300">
-                    {singlePxW} × {singlePxH} px ({singleWidthMm}×{singleHeightMm} mm)
+                  <div
+                    data-testid="single-upscale-spec"
+                    className="text-[11px] font-mono-num text-sky-700 dark:text-sky-300"
+                  >
+                    {singlePxW} × {singlePxH} px · {singleSpec.effectiveDpi} DPI ({t(language, 'autoUpscaleBadge')})
                   </div>
                 </div>
 

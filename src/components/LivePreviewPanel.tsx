@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Download, Eye, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { ArtboardItem, Language, MeasurementUnit, StudioPhotoAsset } from '../types/studio';
 import { t } from '../i18n/translations';
-import { formatUnitValue, mmToPixels } from '../core/units';
+import { formatUnitValue } from '../core/units';
+import { computeUpscaledExportDimensions } from '../core/upscale';
 import { renderProcessedPhotoCanvas } from '../services/imageProcessor';
 
 interface LivePreviewPanelProps {
@@ -32,8 +33,16 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
 
   const widthMm = Math.max(5, selectedItem?.widthMm ?? targetCropSize.widthMm);
   const heightMm = Math.max(5, selectedItem?.heightMm ?? targetCropSize.heightMm);
-  const exportPxW = mmToPixels(widthMm, exportDpi);
-  const exportPxH = mmToPixels(heightMm, exportDpi);
+  const upscaledSpec = computeUpscaledExportDimensions({
+    widthMm,
+    heightMm,
+    requestedDpi: exportDpi,
+    presetId: selectedItem ? undefined : targetCropSize.presetId,
+    fitMode: selectedItem?.fitMode || activeAsset?.fitMode,
+  });
+  const exportPxW = upscaledSpec.widthPx;
+  const exportPxH = upscaledSpec.heightPx;
+  const effectiveExportDpi = upscaledSpec.effectiveDpi;
 
   useEffect(() => {
     let cancelled = false;
@@ -167,10 +176,20 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
                   <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
                     {t(language, 'dimensions')}
                   </span>
-                  <span className="font-mono-num text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                    {exportPxW}×{exportPxH} px · {exportDpi} DPI
+                  <span
+                    data-testid="live-preview-export-dims"
+                    className="font-mono-num text-slate-700 dark:text-slate-200 whitespace-nowrap"
+                  >
+                    {exportPxW}×{exportPxH} px · {effectiveExportDpi} DPI
                   </span>
                 </div>
+                {upscaledSpec.upscaleApplied && (
+                  <div className="flex items-center justify-end">
+                    <span className="text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                      {t(language, 'autoUpscaleBadge')}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-500 dark:text-slate-400">
                     {t(language, 'status')}

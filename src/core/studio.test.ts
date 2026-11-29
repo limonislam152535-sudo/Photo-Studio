@@ -32,6 +32,13 @@ import {
   nudgeCropRect,
   scaleCropRectCentered,
 } from './cropMath';
+import {
+  computeUpscaledExportDimensions,
+  embedJpegDpiMetadata,
+  embedPngDpiMetadata,
+  enforceMinimumExportDpi,
+  upscaleAndSharpenRgba,
+} from './upscale';
 import { ApiProviderAccount, ArtboardConfig, SizeQuantityBucket } from '../types/studio';
 
 test('unit conversions and DPI pixel math are exact', () => {
@@ -460,5 +467,119 @@ test('reorderItemLayer shifts zIndex forward, backward, front, and back cleanly'
   const toBack = reorderItemLayer(forward, [items[2].id], 'back');
   assert.equal(toBack.find((i) => i.id === items[2].id)!.zIndex, 1);
 });
+
+test('enforceMinimumExportDpi and computeUpscaledExportDimensions meet Passport and Stamp specs', () => {
+  assert.equal(enforceMinimumExportDpi(72), 300);
+  assert.equal(enforceMinimumExportDpi(150), 300);
+  assert.equal(enforceMinimumExportDpi(200), 300);
+  assert.equal(enforceMinimumExportDpi(300), 300);
+  assert.equal(enforceMinimumExportDpi(350), 350);
+  assert.equal(enforceMinimumExportDpi(600), 600);
+
+  // Passport 35x45mm -> ~2400x3000 class preserving exact 35:45 aspect ratio
+  const passport = computeUpscaledExportDimensions({
+    widthMm: 35,
+    heightMm: 45,
+    requestedDpi: 150,
+    presetId: 'bd_passport_35x45',
+  });
+  assert.equal(passport.effectiveDpi, 300);
+  assert.equal(passport.widthPx, 2400);
+  assert.equal(passport.heightPx, 3086);
+  assert.ok(Math.abs(passport.widthPx / passport.heightPx - 35 / 45) < 0.001);
+  assert.equal(passport.category, 'passport');
+  assert.equal(passport.upscaleApplied, true);
+
+  // 40x50mm Passport -> exact 2400x3000
+  const passport40x50 = computeUpscaledExportDimensions({
+    widthMm: 40,
+    heightMm: 50,
+    requestedDpi: 300,
+    presetId: 'bd_passport_40x50',
+  });
+  assert.equal(passport40x50.widthPx, 2400);
+  assert.equal(passport40x50.heightPx, 3000);
+
+  // Stamp 20x25mm -> exact 1200x1500
+  const stamp = computeUpscaledExportDimensions({
+    widthMm: 20,
+    heightMm: 25,
+    requestedDpi: 150,
+    presetId: 'stamp_20x25',
+  });
+  assert.equal(stamp.effectiveDpi, 300);
+  assert.equal(stamp.widthPx, 1200);
+  assert.equal(stamp.heightPx, 1500);
+  assert.equal(stamp.category, 'stamp');
+
+  // Stamp 22x27mm -> 1222x1500 preserving exact 22:27 aspect ratio
+  const stamp22x27 = computeUpscaledExportDimensions({
+    widthMm: 22,
+    heightMm: 27,
+    requestedDpi: 300,
+    presetId: 'stamp_22x27',
+  });
+  assert.equal(stamp22x27.widthPx, 1222);
+  assert.equal(stamp22x27.heightPx, 1500);
+  assert.ok(Math.abs(stamp22x27.widthPx / stamp22x27.heightPx - 22 / 27) < 0.001);
+});
+
+test('upscaleAndSharpenRgba preserves transparent alpha and crisp edges while upscaling', () => {
+  const srcW = 8;
+  const srcH = 8;
+  const src = new Uint8ClampedArray(srcW * srcH * 4);
+  for (let y = 0; y < srcH; y++) {
+    for (let x = 0; x < srcW; x++) {
+      const idx = (y * srcW + x) * 4;
+      if (x < 2 || y < 2) {
+        // Transparent background border (black RGB with alpha 0 to catch premultiplied bleeding)
+        src[idx] = 0;
+        src[idx + 1] = 0;
+        src[idx + 2] = 0;
+        src[idx + 3] = 0;
+      } else {
+        // High-contrast bright foreground step edge
+        src[idx] = x >= 5 ? 240 : 80;
+        src[idx + 1] = x >= 5 ? 240 : 120;
+        src[idx + 2] = x >= 5 ? 240 : 200;
+        src[idx + 3] = 255;
+      }
+    }
+  }
+
+  const dstW = 24;
+  const dstH = 24;
+  const upscaled = upscaleAndSharpenRgba(src, srcW, srcH, dstW, dstH);
+  assert.equal(upscaled.length, dstW * dstH * 4);
+  // Top-left transparent corner must stay completely transparent
+  assert.equal(upscaled[3], 0);
+  // Interior right opaque pixel must stay bright opaque
+  const innerIdx = (18 * dstW + 20) * 4;
+  assert.equal(upscaled[innerIdx + 3], 255);
+  assert.ok(upscaled[innerIdx] >= 220);
+});
+
+test('embedPngDpiMetadata and embedJpegDpiMetadata write valid 300 DPI headers', () => {
+  // Minimal fake PNG header + 25-byte IHDR + trailing bytes
+  const fakePng = new Uint8Array(45);
+  fakePng.set([137, 80, 78, 71, 13, 10, 26, 10], 0);
+  const stampedPng = embedPngDpiMetadata(fakePng, 300);
+  assert.equal(stampedPng.length, fakePng.length + 21);
+  assert.equal(String.fromCharCode(...stampedPng.slice(37, 41)), 'pHYs');
+  const dvPng = new DataView(stampedPng.buffer, stampedPng.byteOffset, stampedPng.byteLength);
+  assert.equal(dvPng.getUint32(41, false), 11811); // 300 DPI in px/meter
+  assert.equal(dvPng.getUint32(45, false), 11811);
+  assert.equal(stampedPng[49], 1); // meters unit
+
+  // Minimal fake JPEG JFIF header
+  const fakeJpeg = new Uint8Array(24);
+  fakeJpeg.set([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01], 0);
+  const stampedJpeg = embedJpegDpiMetadata(fakeJpeg, 300);
+  assert.equal(stampedJpeg[13], 1); // DPI units
+  const dvJpeg = new DataView(stampedJpeg.buffer, stampedJpeg.byteOffset, stampedJpeg.byteLength);
+  assert.equal(dvJpeg.getUint16(14, false), 300);
+  assert.equal(dvJpeg.getUint16(16, false), 300);
+});
+
 
 

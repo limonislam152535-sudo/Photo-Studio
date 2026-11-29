@@ -89,6 +89,7 @@ interface ArtboardCanvasProps {
   onToggleArtboardFlag: (flag: 'showGuides' | 'showMargins' | 'snapToGrid') => void;
   onUploadFiles: (files: FileList | File[], opts?: { dropPointMm?: { xMm: number; yMm: number } }) => void;
   onLoadSamplePortrait: () => void;
+  onStageDragChange?: (active: boolean) => void;
   onNotify: (msg: string, type?: 'info' | 'error' | 'success') => void;
 }
 
@@ -125,6 +126,7 @@ export const ArtboardCanvas: React.FC<ArtboardCanvasProps> = ({
   onToggleArtboardFlag,
   onUploadFiles,
   onLoadSamplePortrait,
+  onStageDragChange,
   onNotify,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -270,20 +272,10 @@ export const ArtboardCanvas: React.FC<ArtboardCanvasProps> = ({
     };
   }, [items, assetsMap, compareOriginal]);
 
-  // Prevent browser from opening dropped files anywhere outside drop zones
+  // Sync stage drag overlay flag with parent global drop overlay
   useEffect(() => {
-    const preventWindowDrop = (e: DragEvent) => {
-      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
-        e.preventDefault();
-      }
-    };
-    window.addEventListener('dragover', preventWindowDrop);
-    window.addEventListener('drop', preventWindowDrop);
-    return () => {
-      window.removeEventListener('dragover', preventWindowDrop);
-      window.removeEventListener('drop', preventWindowDrop);
-    };
-  }, []);
+    onStageDragChange?.(isDragOver);
+  }, [isDragOver, onStageDragChange]);
 
   // Keyboard shortcuts (Ctrl+C/V/D/Z/Y/A, Delete, Arrows, V/C/H/Z/I tool switches, Space temporary Pan)
   useEffect(() => {
@@ -881,6 +873,7 @@ export const ArtboardCanvas: React.FC<ArtboardCanvasProps> = ({
     e.stopPropagation();
     dragDepthRef.current = 0;
     setIsDragOver(false);
+    onStageDragChange?.(false);
 
     const rawFiles: File[] = [];
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {

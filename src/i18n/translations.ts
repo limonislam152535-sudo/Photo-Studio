@@ -363,6 +363,9 @@ export const TRANSLATIONS = {
     artboardDefaultsHeading: 'Artboard & Print Defaults',
     applyDefaultsToSheet: 'Apply Defaults to Current Sheet',
     resetFactoryDefaults: 'Reset Factory Defaults',
+    globalDropTitle: 'Drop Image(s) Anywhere to Import',
+    globalDropSubtitle: 'Automatically routed to the studio processing pipeline (JPG, PNG, WebP, BMP, AVIF)',
+    autoUpscaleBadge: 'Auto 300+ DPI HD Upscale',
   },
   bn: {
     appName: 'ফটো স্টুডিও',
@@ -709,6 +712,9 @@ export const TRANSLATIONS = {
     artboardDefaultsHeading: 'আর্টবোর্ড ও প্রিন্ট ডিফল্ট',
     applyDefaultsToSheet: 'বর্তমান শিটে প্রয়োগ করুন',
     resetFactoryDefaults: 'ডিফল্ট রিসেট করুন',
+    globalDropTitle: 'ইম্পোর্ট করতে যেকোনো জায়গায় ছবি ড্রপ করুন',
+    globalDropSubtitle: 'ছবি স্বয়ংক্রিয়ভাবে প্রসেসিং পাইপলাইনে যুক্ত হবে (JPG, PNG, WebP, BMP, AVIF)',
+    autoUpscaleBadge: 'অটো ৩০০+ DPI এইচডি আপস্কেল',
   },
 } as const;
 
